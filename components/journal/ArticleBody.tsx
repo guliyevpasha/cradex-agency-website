@@ -47,46 +47,46 @@ const components: PortableTextComponents = {
   },
   block: {
     h2: ({ children }) => (
-      <h2 className="text-3xl font-bold text-text-primary mt-12 mb-5 leading-tight">
+      <h2 className="mt-[2.2em] mb-[0.6em] text-text-primary text-2xl md:text-[1.85rem] font-extrabold leading-tight tracking-tight">
         {children}
       </h2>
     ),
     h3: ({ children }) => (
-      <h3 className="text-2xl font-bold text-text-primary mt-10 mb-4 leading-tight">
+      <h3 className="mt-[1.8em] mb-[0.6em] text-text-primary text-[1.2rem] md:text-[1.3rem] font-bold leading-snug">
         {children}
       </h3>
     ),
     h4: ({ children }) => (
-      <h4 className="text-xl font-semibold text-text-primary mt-8 mb-3">
+      <h4 className="mt-[1.5em] mb-[0.5em] text-text-primary text-lg font-semibold">
         {children}
       </h4>
     ),
     normal: ({ children }) => (
-      <p className="text-text-secondary text-base leading-[1.75] mb-5">
+      <p className="text-text-secondary text-[1.0625rem] md:text-[1.125rem] leading-[1.8] mt-[1.15em]">
         {children}
       </p>
     ),
     blockquote: ({ children }) => (
-      <blockquote className="border-l-4 border-accent-primary bg-accent-primary/5 pl-6 pr-4 py-4 my-6 italic text-text-muted rounded-r-lg">
+      <blockquote className="border-l-[3px] border-accent-primary pl-[1.1em] py-[0.2em] mt-[1.15em] italic text-text-primary">
         {children}
       </blockquote>
     ),
   },
   list: {
     bullet: ({ children }) => (
-      <ul className="list-disc list-outside ml-6 space-y-2 my-5 text-text-secondary">
+      <ul className="list-disc pl-[1.4em] mt-[1.15em] text-text-secondary text-[1.0625rem] md:text-[1.125rem] leading-[1.8]">
         {children}
       </ul>
     ),
     number: ({ children }) => (
-      <ol className="list-decimal list-outside ml-6 space-y-2 my-5 text-text-secondary">
+      <ol className="list-decimal pl-[1.4em] mt-[1.15em] text-text-secondary text-[1.0625rem] md:text-[1.125rem] leading-[1.8]">
         {children}
       </ol>
     ),
   },
   listItem: {
-    bullet: ({ children }) => <li className="leading-relaxed">{children}</li>,
-    number: ({ children }) => <li className="leading-relaxed">{children}</li>,
+    bullet: ({ children }) => <li className="mt-[0.45em]">{children}</li>,
+    number: ({ children }) => <li className="mt-[0.45em]">{children}</li>,
   },
   marks: {
     strong: ({ children }) => (
@@ -100,7 +100,7 @@ const components: PortableTextComponents = {
           href={value?.href}
           target={target}
           rel={target === '_blank' ? 'noopener noreferrer' : undefined}
-          className="text-accent-primary hover:underline font-medium"
+          className="text-accent-ink underline underline-offset-[3px]"
         >
           {children}
         </a>
@@ -127,7 +127,7 @@ export function ArticleBody({ content }: ArticleBodyProps) {
   // If content is a Portable Text array, render it properly
   if (Array.isArray(content)) {
     return (
-      <div className="article-content max-w-none">
+      <div className="article-content text-text-secondary overflow-wrap-anywhere">
         <PortableText value={content} components={components} />
       </div>
     )
