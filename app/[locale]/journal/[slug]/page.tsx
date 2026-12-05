@@ -157,7 +157,7 @@ function ArticleContent({ article }: { article: Article }) {
           {/* Article body */}
           <ScrollReveal animation="fadeInUp">
             <div className="article-body">
-              <ArticleBody content={article.content || article.contentKey} />
+              <ArticleBody content={article.contentKey} />
             </div>
           </ScrollReveal>
 
