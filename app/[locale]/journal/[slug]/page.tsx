@@ -58,14 +58,14 @@ export default async function ArticlePage({
   setRequestLocale(locale)
   const article = await getArticleBySlug(slug, locale)
   
-  // Server-side debug logging
-  console.log('[ArticlePage] Slug:', slug)
-  console.log('[ArticlePage] Article found:', !!article)
-  if (article) {
-    console.log('[ArticlePage] Has content:', !!article.content)
-    console.log('[ArticlePage] Has contentKey:', !!article.contentKey)
-    console.log('[ArticlePage] Content type:', Array.isArray(article.content) ? `Array(${article.content.length})` : typeof article.content)
-  }
+  // CRITICAL DEBUG - will appear in Vercel build logs
+  console.log('=== ARTICLE DEBUG ===')
+  console.log('Slug:', slug)
+  console.log('Article exists:', !!article)
+  console.log('Has contentKey:', !!article?.contentKey)
+  console.log('ContentKey length:', article?.contentKey?.length || 0)
+  console.log('ContentKey preview:', article?.contentKey?.substring(0, 200))
+  console.log('=====================')
   
   if (!article) notFound()
   return <ArticleContent article={article} />
