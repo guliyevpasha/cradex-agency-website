@@ -120,11 +120,33 @@ export function ArticleBody({ content }: ArticleBodyProps) {
 
   // If content is a Portable Text array, render it properly
   if (Array.isArray(content)) {
-    return (
-      <div className="article-content text-text-secondary overflow-wrap-anywhere">
-        <PortableText value={content} components={components} />
-      </div>
-    )
+    try {
+      return (
+        <div className="article-body">
+          <PortableText value={content} components={components} />
+        </div>
+      )
+    } catch (error) {
+      console.error('[ArticleBody] PortableText render error:', error)
+      // Fallback to plain text if PortableText fails
+      return (
+        <div className="article-body">
+          {content.map((block: any, i: number) => {
+            if (block._type !== 'block') return null
+            const text = block.children?.map((c: any) => c.text).join('') || ''
+            if (!text.trim()) return null
+            
+            if (block.style === 'h2') {
+              return <h2 key={i}>{text}</h2>
+            }
+            if (block.style === 'h3') {
+              return <h3 key={i}>{text}</h3>
+            }
+            return <p key={i}>{text}</p>
+          })}
+        </div>
+      )
+    }
   }
 
   // Legacy: plain text string (fallback for old articles)
