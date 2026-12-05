@@ -3,7 +3,6 @@
  * Uses @portabletext/react for proper rendering of Sanity content.
  * @author Paşa Quliyev — Cradex Agency
  */
-'use client'
 import { PortableText, type PortableTextComponents } from '@portabletext/react'
 import Image from 'next/image'
 import { urlForImage } from '@/sanity/lib/image'
@@ -110,13 +109,8 @@ const components: PortableTextComponents = {
 }
 
 export function ArticleBody({ content }: ArticleBodyProps) {
-  // Client-side debug
-  console.log('[ArticleBody] Content type:', Array.isArray(content) ? `Array(${content.length})` : typeof content)
-  console.log('[ArticleBody] Content sample:', Array.isArray(content) ? content[0] : content?.substring?.(0, 100))
-  
   // Handle empty content
   if (!content) {
-    console.log('[ArticleBody] No content provided')
     return (
       <div className="text-text-muted text-center py-8">
         <p>Məzmun mövcud deyil.</p>
