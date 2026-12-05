@@ -77,7 +77,7 @@ function useDemoClock(onFrame: (p: number) => void) {
 }
 
 /** Sample client site shown in the browser window. Fixed colours on purpose: it is a "screenshot". */
-function PreviewSite() {
+export function PreviewSite() {
   const t = useTranslations('site.hero.preview')
   return (
     <div className="h-full w-full bg-snow text-ink [container-type:inline-size]">
@@ -136,7 +136,7 @@ function PreviewSite() {
 }
 
 /** Grey wireframe laid over the preview; fades out as the "design" step runs. */
-function Wireframe() {
+export function Wireframe() {
   const bar = 'block rounded-[0.6cqw] bg-[#DCE3EA]'
   return (
     <div className="grid h-full grid-rows-[auto_1fr_auto] gap-[3cqw] bg-[#F4F7FA] px-[5cqw] py-[3.4cqw] [container-type:inline-size]">

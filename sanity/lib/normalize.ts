@@ -154,6 +154,7 @@ export function toArticle(doc: SanityBlogDoc | null | undefined): Article | null
 
   const titleKey = doc.title ?? ''
   const excerptKey = doc.excerpt ?? ''
+  const rawContent = doc.content // Keep raw Portable Text array
   const contentKey = portableTextToPlainText(doc.content)
   const coverImage = doc.image ?? ''
   const publishedAt = doc.publishedAt ?? ''
@@ -165,6 +166,7 @@ export function toArticle(doc: SanityBlogDoc | null | undefined): Article | null
     titleKey,
     excerptKey,
     contentKey,
+    content: rawContent, // Raw Portable Text for rich rendering
     category: (doc.category as ArticleCategory) || DEFAULT_ARTICLE_CATEGORY,
     author,
     coverImage,

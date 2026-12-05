@@ -2267,6 +2267,15 @@
       "consultMessage": "Hello, I would like a free consultation"
     },
     "hero": {
+      "story": {
+        "elapsed": "Time elapsed",
+        "steps": {
+          "request": "Request",
+          "design": "Design",
+          "code": "Development",
+          "ready": "Demo ready"
+        }
+      },
       "eyebrow": "Free demo · in 2 hours",
       "titleStart": "Get your website demo in",
       "titleAccent": "2 hours,",

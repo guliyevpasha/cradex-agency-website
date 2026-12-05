@@ -2267,6 +2267,15 @@
       "consultMessage": "Merhaba, ücretsiz danışmanlık almak istiyorum"
     },
     "hero": {
+      "story": {
+        "elapsed": "Geçen süre",
+        "steps": {
+          "request": "Talep",
+          "design": "Tasarım",
+          "code": "Geliştirme",
+          "ready": "Demo hazır"
+        }
+      },
       "eyebrow": "Ücretsiz demo · 2 saatte",
       "titleStart": "Web sitenizin demosunu",
       "titleAccent": "2 saat içinde",

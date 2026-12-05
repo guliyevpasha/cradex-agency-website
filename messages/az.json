@@ -2267,6 +2267,15 @@
       "consultMessage": "Salam, ödənişsiz konsultasiya almaq istəyirəm"
     },
     "hero": {
+      "story": {
+        "elapsed": "Keçən vaxt",
+        "steps": {
+          "request": "Müraciət",
+          "design": "Dizayn",
+          "code": "Proqramlaşdırma",
+          "ready": "Demo hazırdır"
+        }
+      },
       "eyebrow": "Pulsuz demo · 2 saata",
       "titleStart": "Saytınızın demosunu 2 aya yox,",
       "titleAccent": "2 saata",

@@ -1,93 +1,161 @@
 /**
- * Renders article bodies stored as light markdown: headings, bullets,
- * numbered items, quotes and **bold**. A plain paragraph map used to leak
- * the asterisks and flatten numbered steps.
+ * Renders article bodies with full Portable Text support including images.
+ * Uses @portabletext/react for proper rendering of Sanity content.
  * @author Paşa Quliyev — Cradex Agency
  */
-import { Fragment } from 'react'
-
-/**
- * Renders an article body.
- *
- * Bodies arrive as the light markdown subset that `portableTextToPlainText`
- * produces from Sanity (and that the bundled fallback JSON already uses):
- * blank-line separated blocks, `## ` / `### ` headings, `- ` bullets,
- * `1. ` numbered items and `> ` quotes, with `**bold**` inline.
- *
- * This used to be an inline map inside the article page that understood only
- * headings, bullets and paragraphs — so every `**word**` an author wrote
- * reached the reader with the asterisks still in it, and numbered steps came
- * out as one run-on paragraph. Both are unavoidable in a how-to article, which
- * is most of what the journal publishes.
- */
+'use client'
+import { PortableText, type PortableTextComponents } from '@portabletext/react'
+import Image from 'next/image'
+import { urlForImage } from '@/sanity/lib/image'
 
 interface ArticleBodyProps {
-  content: string
+  content: string | any // Can be plain text (legacy) or Portable Text array
 }
 
-/** Splits `**bold**` runs out of a line; everything else passes through. */
-function renderInline(text: string, keyPrefix: string) {
-  const parts = text.split(/(\*\*[^*]+\*\*)/g).filter(Boolean)
-
-  return parts.map((part, i) => {
-    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
-      return <strong key={`${keyPrefix}-${i}`}>{part.slice(2, -2)}</strong>
-    }
-    return <Fragment key={`${keyPrefix}-${i}`}>{part}</Fragment>
-  })
+// Custom components for Portable Text rendering
+const components: PortableTextComponents = {
+  types: {
+    image: ({ value }: any) => {
+      if (!value?.asset?._ref) return null
+      
+      const imageUrl = urlForImage(value).width(1200).quality(85).url()
+      
+      return (
+        <figure className="my-8">
+          <div className="relative aspect-video rounded-xl overflow-hidden">
+            <Image
+              src={imageUrl}
+              alt={value.alt || 'Article image'}
+              fill
+              className="object-cover"
+              sizes="(max-width: 768px) 100vw, 768px"
+            />
+          </div>
+          {value.caption && (
+            <figcaption className="mt-2 text-center text-sm text-text-muted italic">
+              {value.caption}
+            </figcaption>
+          )}
+        </figure>
+      )
+    },
+  },
+  block: {
+    h2: ({ children }) => (
+      <h2 className="text-2xl font-bold text-text-primary mt-10 mb-4">
+        {children}
+      </h2>
+    ),
+    h3: ({ children }) => (
+      <h3 className="text-xl font-bold text-text-primary mt-8 mb-3">
+        {children}
+      </h3>
+    ),
+    h4: ({ children }) => (
+      <h4 className="text-lg font-semibold text-text-primary mt-6 mb-2">
+        {children}
+      </h4>
+    ),
+    normal: ({ children }) => (
+      <p className="text-text-secondary leading-relaxed mb-4">
+        {children}
+      </p>
+    ),
+    blockquote: ({ children }) => (
+      <blockquote className="border-l-4 border-accent-primary pl-4 py-2 my-6 italic text-text-muted">
+        {children}
+      </blockquote>
+    ),
+  },
+  list: {
+    bullet: ({ children }) => (
+      <ul className="list-disc list-inside space-y-2 my-4 text-text-secondary">
+        {children}
+      </ul>
+    ),
+    number: ({ children }) => (
+      <ol className="list-decimal list-inside space-y-2 my-4 text-text-secondary">
+        {children}
+      </ol>
+    ),
+  },
+  listItem: {
+    bullet: ({ children }) => <li className="ml-4">{children}</li>,
+    number: ({ children }) => <li className="ml-4">{children}</li>,
+  },
+  marks: {
+    strong: ({ children }) => (
+      <strong className="font-semibold text-text-primary">{children}</strong>
+    ),
+    em: ({ children }) => <em className="italic">{children}</em>,
+    link: ({ children, value }) => {
+      const target = value?.href?.startsWith('http') ? '_blank' : undefined
+      return (
+        <a
+          href={value?.href}
+          target={target}
+          rel={target === '_blank' ? 'noopener noreferrer' : undefined}
+          className="text-accent-primary hover:underline"
+        >
+          {children}
+        </a>
+      )
+    },
+  },
 }
 
 export function ArticleBody({ content }: ArticleBodyProps) {
-  if (typeof content !== 'string' || !content.trim()) return null
+  // Handle empty content
+  if (!content) {
+    return (
+      <div className="text-text-muted text-center py-8">
+        <p>Məzmun mövcud deyil.</p>
+      </div>
+    )
+  }
 
-  return (
-    <>
-      {content.split(/\n{2,}/).map((block, i) => {
-        const trimmed = block.trim()
-        if (!trimmed) return null
+  // If content is a Portable Text array, render it properly
+  if (Array.isArray(content)) {
+    return (
+      <div className="article-content prose prose-invert max-w-none">
+        <PortableText value={content} components={components} />
+      </div>
+    )
+  }
 
-        const lines = trimmed.split('\n').map((l) => l.trim()).filter(Boolean)
+  // Legacy: plain text string (fallback for old articles)
+  if (typeof content === 'string' && content.trim()) {
+    return (
+      <div className="article-content">
+        {content.split(/\n{2,}/).map((block, i) => {
+          const trimmed = block.trim()
+          if (!trimmed) return null
 
-        if (trimmed.startsWith('## ')) {
-          return <h2 key={i}>{renderInline(trimmed.slice(3), `h2-${i}`)}</h2>
-        }
+          if (trimmed.startsWith('## ')) {
+            return (
+              <h2 key={i} className="text-2xl font-bold text-text-primary mt-10 mb-4">
+                {trimmed.slice(3)}
+              </h2>
+            )
+          }
 
-        if (trimmed.startsWith('### ')) {
-          return <h3 key={i}>{renderInline(trimmed.slice(4), `h3-${i}`)}</h3>
-        }
+          if (trimmed.startsWith('### ')) {
+            return (
+              <h3 key={i} className="text-xl font-bold text-text-primary mt-8 mb-3">
+                {trimmed.slice(4)}
+              </h3>
+            )
+          }
 
-        // Numbered list: every line looks like "1. text"
-        if (lines.every((l) => /^\d+\.\s/.test(l))) {
           return (
-            <ol key={i}>
-              {lines.map((line, j) => (
-                <li key={j}>{renderInline(line.replace(/^\d+\.\s/, ''), `ol-${i}-${j}`)}</li>
-              ))}
-            </ol>
+            <p key={i} className="text-text-secondary leading-relaxed mb-4">
+              {trimmed}
+            </p>
           )
-        }
+        })}
+      </div>
+    )
+  }
 
-        // Bullet list: every line starts with "- "
-        if (lines.every((l) => l.startsWith('- '))) {
-          return (
-            <ul key={i}>
-              {lines.map((line, j) => (
-                <li key={j}>{renderInline(line.slice(2), `ul-${i}-${j}`)}</li>
-              ))}
-            </ul>
-          )
-        }
-
-        if (trimmed.startsWith('> ')) {
-          return (
-            <blockquote key={i}>
-              {renderInline(lines.map((l) => l.replace(/^>\s?/, '')).join(' '), `bq-${i}`)}
-            </blockquote>
-          )
-        }
-
-        return <p key={i}>{renderInline(trimmed, `p-${i}`)}</p>
-      })}
-    </>
-  )
+  return null
 }

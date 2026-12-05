@@ -174,6 +174,7 @@ export interface Article {
   titleKey: string
   excerptKey: string
   contentKey: string
+  content?: any // Raw Portable Text array for rich rendering
   category: ArticleCategory
   author: ArticleAuthor
   coverImage: string

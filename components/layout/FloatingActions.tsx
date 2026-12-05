@@ -9,7 +9,7 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
-import { ArrowUp, Send, X } from 'lucide-react'
+import { ArrowUp, ChevronUp, Send, X } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
 import { whatsappUrl } from '@/lib/site/navigation'
 import { WhatsAppIcon } from '@/components/ui/WhatsAppButton'
@@ -70,6 +70,70 @@ function BackToTop({ label }: { label: string }) {
 
   const visible = progress > 0.08
   const C = 2 * Math.PI * 25
+  // TEMP: ?top=a..f previews the new styles
+  const [style, setStyle] = useState<'a' | 'b' | 'c' | 'd' | 'e' | 'f' | null>(null)
+  useEffect(() => {
+    const v = new URLSearchParams(location.search).get('top')
+    if (v === 'a' || v === 'b' || v === 'c' || v === 'd' || v === 'e' || v === 'f') setStyle(v)
+  }, [])
+  const pct = Math.round(progress * 100)
+
+  if (style) {
+    return (
+      <button
+        type="button"
+        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        aria-label={label}
+        title={label}
+        tabIndex={visible ? 0 : -1}
+        className={cn('ft', `ft-${style}`, visible ? 'fab-in' : 'fab-out')}
+        style={{ '--p': progress } as React.CSSProperties}
+      >
+        {style === 'a' && (
+          <>
+            <span className="ft-arrow"><ArrowUp size={16} strokeWidth={2.6} aria-hidden="true" /></span>
+            <span className="ft-pct">{pct}%</span>
+            <span className="ft-bar" aria-hidden="true" />
+          </>
+        )}
+        {style === 'b' && (
+          <>
+            <span className="ft-fill" aria-hidden="true" />
+            <span className="ft-knob"><ArrowUp size={16} strokeWidth={2.8} aria-hidden="true" /></span>
+          </>
+        )}
+        {style === 'd' && (
+          <>
+            <svg viewBox="0 0 56 56" className="ft-ring" aria-hidden="true">
+              <circle cx="28" cy="28" r="26" pathLength={100} strokeDasharray="100" strokeDashoffset={100 - pct} />
+            </svg>
+            <span className="ft-chev" aria-hidden="true">
+              <ChevronUp size={20} strokeWidth={3} />
+              <ChevronUp size={20} strokeWidth={3} />
+            </span>
+          </>
+        )}
+        {style === 'e' && (
+          <>
+            <svg viewBox="0 0 100 100" className="ft-orbit" aria-hidden="true">
+              <defs><path id="ft-circle" d="M50 50m-38 0a38 38 0 1 1 76 0a38 38 0 1 1-76 0" /></defs>
+              <text><textPath href="#ft-circle" textLength="235">{`${label} • ${label} • `.toUpperCase()}</textPath></text>
+            </svg>
+            <span className="ft-dot"><ArrowUp size={18} strokeWidth={2.6} aria-hidden="true" /></span>
+          </>
+        )}
+        {style === 'f' && (
+          <span className="ft-key"><ArrowUp size={20} strokeWidth={2.6} aria-hidden="true" /></span>
+        )}
+        {style === 'c' && (
+          <>
+            <span className="ft-fly"><ArrowUp size={20} strokeWidth={2.4} aria-hidden="true" /></span>
+            <span className="ft-bar" aria-hidden="true" />
+          </>
+        )}
+      </button>
+    )
+  }
 
   return (
     <button
