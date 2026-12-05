@@ -59,7 +59,7 @@ export function ArticleBody({ content }: ArticleBodyProps) {
           
           return (
             <p key={i} className="text-text-secondary text-[1.0625rem] md:text-[1.125rem] leading-[1.8] mt-[1.15em]">
-              {parts.map((part, j) => {
+              {parts.map((part: string, j: number) => {
                 if (part.startsWith('**') && part.endsWith('**')) {
                   return <strong key={j} className="font-bold text-text-primary">{part.slice(2, -2)}</strong>
                 }
